@@ -1,0 +1,48 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://keycloak:8080/realms/file-platform}
+  codec:
+    max-in-memory-size: 2MB
+  cloud:
+    gateway:
+      routes:
+        - id: file-service
+          uri: http://file-service:8081
+          predicates:
+            - Path=/files/**
+        - id: catalog-service
+          uri: http://file-service:8081
+          predicates:
+            - Path=/categories/**
+        - id: favorites-service
+          uri: http://file-service:8081
+          predicates:
+            - Path=/favorites/**
+        - id: data-processing-service
+          uri: http://data-processing-service:8082
+          predicates:
+            - Path=/process/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+keycloak:
+  base-url: ${KEYCLOAK_BASE_URL:http://keycloak:8080}
+  realm: ${KEYCLOAK_REALM:master}
+  client-id: ${KEYCLOAK_CLIENT_ID:gateway}
+  client-secret: ${KEYCLOAK_CLIENT_SECRET:changeme}
+  admin-realm: ${KEYCLOAK_ADMIN_REALM:file-platform}
+  admin-client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:admin-cli}
+  admin-username: ${KEYCLOAK_ADMIN_USERNAME:admin}
+  admin-password: ${KEYCLOAK_ADMIN_PASSWORD:admin}
